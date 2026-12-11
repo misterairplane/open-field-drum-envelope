@@ -1,0 +1,118 @@
+{
+ "schema": 2,
+ "id": "op1f-1.7.3-drum-envelope",
+ "device": "OP-1 Field",
+ "firmware_version": "1.7.3+0",
+ "cpu": "bf703",
+ "about": [
+  "The six places where the pack `drum envelope` changes OS 1.7.3+0 of the OP-1 Field. No byte of the firmware is in this file.",
+  "It has the form of open-field's profiles/op1f-1.7.3.json. tools/place_sum.py works out each place's sum from the owner's own firmware file; tools/table_build.py writes denv_table.s from this file.",
+  "module_base and reserved_bytes are those of open-field's profile: the pack is linked for the room behind the loader."
+ ],
+ "stock_sha256": "d134eb1ac7ad88e8370d988329cd5d7419f016005b1d269034f9cf7166fad0ec",
+ "stock_bytes": 2079016,
+ "module_base": "0x8d2e4234",
+ "reserved_bytes": 2097152,
+ "patches": [
+  {
+   "address": "0x8f0136ba",
+   "length": 8,
+   "sum": "0xd76f6ad1",
+   "group": "drum envelope",
+   "name": "In the start method of a voice of the drum sampler (the method at +0xc of its voices' table), which the note's key record of the kit is handed to: the load of the level the voice's envelope starts at when the key's fade amount is too small for an attack (full). The test of that amount stands just before it and the store of the level just behind."
+  },
+  {
+   "address": "0x8f0138d2",
+   "length": 8,
+   "sum": "0x4e04c439",
+   "group": "drum envelope",
+   "name": "Near the top of the render of a voice of the drum sampler (the method at +0x8 of its voices' table): four short moves of the render's arguments and of the voice's kit object into the registers the render keeps them in."
+  },
+  {
+   "address": "0x8f013a24",
+   "length": 8,
+   "sum": "0xdec542de",
+   "group": "drum envelope",
+   "name": "In that render: where it takes the key's fade amount for the fade before the slice's end, when the key's fade mode has a release."
+  },
+  {
+   "address": "0x8f013aa2",
+   "length": 8,
+   "sum": "0x98034d2f",
+   "group": "drum envelope",
+   "name": "In that render: the start of where it works out whether the voice is releasing because its key was let go, which it asks only for some of the key's play modes."
+  },
+  {
+   "address": "0x8f013ad4",
+   "length": 8,
+   "sum": "0x859b203a",
+   "group": "drum envelope",
+   "name": "In that render: the load of the smallest attack, behind the load of the key's fade amount for the attack."
+  },
+  {
+   "address": "0x8f0147b4",
+   "length": 8,
+   "sum": "0x859b203a",
+   "group": "drum envelope",
+   "name": "In that render, in the first block of a voice: the load of the smallest attack, behind the load of the key's fade amount, where the render works out again whether the voice's envelope begins at full level."
+  }
+ ],
+ "image": [],
+ "tables": [
+  {
+   "file": "denv/denv_table.s",
+   "part": "drum envelope",
+   "symbol": "op1f_boot_table",
+   "entries": [
+    {
+     "address": "0x8f0136ba",
+     "form": "jump",
+     "target": "denv_start",
+     "room": null,
+     "copies": 0,
+     "does": "A jump to ours, which loads the same level and, for a key the owner has set with this pack, makes the test on the key's own attack instead of the shared amount. It goes back to the instruction behind the place."
+    },
+    {
+     "address": "0x8f0138d2",
+     "form": "jump",
+     "target": "denv_enter",
+     "room": null,
+     "copies": 0,
+     "does": "A jump to ours, which makes the same four moves, finds which key of which drum slot the voice plays, and for a key the owner has set with this pack sets the copy of the key's record the render reads for this block (fade mode both, fade amount the key's release). It goes back to the instruction behind the place. No trampoline: ours does what the place did."
+    },
+    {
+     "address": "0x8f013a24",
+     "form": "jump",
+     "target": "denv_tail",
+     "room": null,
+     "copies": 0,
+     "does": "A jump to ours, which takes the same amount, except for a key the owner has set to release from the key's let-go: no fade before the end. It goes back to the instruction behind the place. No trampoline: ours does what the place did."
+    },
+    {
+     "address": "0x8f013aa2",
+     "form": "jump",
+     "target": "denv_gate",
+     "room": null,
+     "copies": 0,
+     "does": "A jump to ours, which does what stood there and, for a key the owner has set to release from the key's let-go, asks it for every play mode. It goes back to the instruction behind the place, or to where the render asks it. No trampoline: ours does what the place did."
+    },
+    {
+     "address": "0x8f013ad4",
+     "form": "jump",
+     "target": "denv_attack",
+     "room": null,
+     "copies": 0,
+     "does": "A jump to ours, which for a key the owner has set takes the key's own attack (none at 0), and else does what stood there. It goes back to the instruction behind the place, or behind the smallest attack's use when there is no attack. No trampoline: ours does what the place did."
+    },
+    {
+     "address": "0x8f0147b4",
+     "form": "jump",
+     "target": "denv_first",
+     "room": null,
+     "copies": 0,
+     "does": "A jump to ours, which for a key the owner has set takes the key's own attack (none at 0), and else does what stood there. It goes back to the instruction behind the place, or behind the smallest attack's use when there is no attack. No trampoline: ours does what the place did."
+    }
+   ]
+  }
+ ]
+}

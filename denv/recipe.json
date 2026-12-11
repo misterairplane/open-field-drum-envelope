@@ -1,0 +1,44 @@
+{
+  "about": "drum envelope: each key of the drum sampler's kits gets an attack and a release of its own (shift, the grey knob's fade on the drum sampler's page) and its own choice of when the release begins (a long press of the grey knob). It changes six places of the firmware (denv/profile.json) and needs the base (level 7: the keys' values are kept with each drum sound under the key denv).",
+  "name": "drum envelope",
+  "version": 1,
+  "interface": 1,
+  "build": "build_denv",
+  "sources": [
+    "denv/denv.s",
+    "denv/denv.cpp",
+    "denv/denv_card.s",
+    "denv/denv_table.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [],
+  "card": {
+    "level": 7,
+    "frame": "denv_frame",
+    "pick": null,
+    "pictures": false,
+    "input": "denv_input",
+    "folders": [],
+    "asks": [
+      {
+        "kind": "keeps",
+        "name": "denv",
+        "changed": "denv_changed",
+        "keys": [
+          {
+            "name": "denv",
+            "files": [
+              "drum"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}
