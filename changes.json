@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "version": 1,
+      "date": "2026-12-11",
+      "items": [
+        "Each drum key keeps its own attack and its own release: turn grey with shift held to set them.",
+        "Shift and a long press of grey make a key's release start when the key comes up."
+      ]
+    }
+  ]
+}
