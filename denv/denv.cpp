@@ -12,8 +12,9 @@
 //            and after the key is let go only in the play modes the drum sampler does that in; as the drum sampler is
 //   at the let-go (a white sign: an arrow up): the release begins when the key is let go, in every play mode, and
 //            there is no fade before the slice's end
-// The sign is hidden until it is wanted: it stands in the top line between L R and the fade while shift is held and
-// the grey knob is down, and for a moment (SHOW_MS) after a long press switched the key, to show the new choice.
+// The sign stands in the top line between L R and the fade while shift is held, for a key whose release begins at the
+// let-go (white: on for as long as the key has it). For a key at the slice's end (stock) it is hidden, and shows (dim)
+// only while the grey knob is down and for a moment (SHOW_MS) after a long press switched the key back.
 //
 // A key is the drum sampler's own until the owner turns its fade or switches its release with the pack: until then
 // it plays exactly as it does without the pack. The first turn takes the key's fade as the drum sampler had it (its
@@ -329,7 +330,9 @@ extern "C" void denv_frame(const Op1fFrame* now) {
     if (p && ms - (p - 1u) >= (u32)PRESS_STALE_MS) { st.pressed = 0; p = 0; }     // the let-go never came: forget it
     u32 sa = st.shown_at;
     if (sa && ms - (sa - 1u) >= (u32)SHOW_MS) { st.shown_at = 0; sa = 0; }
-    if (!now->shift || (!p && !sa)) {
+    u32 w = denv_keys[slot * (u32)KEYS + key];
+    int up = (w & SET) && (w & KEY_UP);
+    if (!now->shift || (!p && !sa && !up)) {
         // Hidden. A page may hold its picture from frame to frame (a drum engine's page standing in does): the place
         // the sign stood is cleared once, at the first frame it hides.
         if (st.drawn && now->shift) {
@@ -340,8 +343,6 @@ extern "C" void denv_frame(const Op1fFrame* now) {
         return;
     }
     st.drawn = 1;
-    u32 w = denv_keys[slot * (u32)KEYS + key];
-    int up = (w & SET) && (w & KEY_UP);
     // A page may hold its picture from frame to frame (a drum engine's page standing in does): clear the sign's
     // place to the line's black first, so that the other sign, painted there before, does not show through.
     op1f_paint_box(now->canvas, ICON_X, ICON_Y, DENV_ICON_W, DENV_ICON_H, ICON_UNDER);

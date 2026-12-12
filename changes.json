@@ -4,7 +4,7 @@
       "version": 2,
       "date": "2026-12-12",
       "items": [
-        "The release-timing sign is hidden until you press grey (shift held): it shows while the knob is down and for a moment after a long press switches the key.",
+        "The release-timing sign shows only when it matters: always (with shift held) for a key that releases on key up, and for a stock key only while you press grey.",
         "Leaves the page of a drum engine that plays its own sounds alone: no sign, and shift with grey is the engine's."
       ]
     },
