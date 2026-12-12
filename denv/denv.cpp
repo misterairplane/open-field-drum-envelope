@@ -51,6 +51,7 @@ enum : u32 {
 enum {
     SLOTS = 8, KEYS = 24, DRUM_SAMPLER = 9, MODE_DRUM = 1, DRUM_SCREEN = 21, ASK_DRUM_ENGINE = 12, CARD_LEVEL_4 = 64,
     GREY = 2, GREY_CLICK = 56, GREY_PRESS = 63, LONG_MS = 500, TURN_MS = 500, FRAME_LEVEL_4 = 40,
+    DRUM_ENGINE_VOICES = 2,     // base 63's OP1F_DRUM_ENGINE_VOICES, in a drum engine's head's flags: it sounds itself
 };
 
 // The sign's place on the page while shift is held: in the top line, between L R (which ends near x 196) and the
@@ -106,13 +107,20 @@ static int on_drum_page(unsigned mode, unsigned screen, u32* slot) {
     return 1;
 }
 
-// Whether the page the frame shows is that of a pack with a drum engine (an ask of kind OP1F_ASK_DRUM_ENGINE).
+// Whether the page the frame shows is that of a pack with a drum engine of a page only (an ask of kind
+// OP1F_ASK_DRUM_ENGINE whose head's flags lack DRUM_ENGINE_VOICES): the drum sampler sounds under it, its fades too.
+// A drum engine that sounds (base 63) plays the drum sound's voices in the drum sampler's place, which then does not
+// render at all: its fades are not heard, so the pack leaves such a page alone (no sign, no turn, no press taken).
 static int drum_engine_page(const Op1fCard* card) {
     if (!card || card->bytes < (unsigned)CARD_LEVEL_4 || card->level < 4u || !card->asks) return 0;
     unsigned n = card->ask_count;
     if (n > (unsigned)OP1F_ASKS_MOST) return 0;
-    for (unsigned i = 0; i < n; ++i)
-        if (card->asks[i].kind == (unsigned)ASK_DRUM_ENGINE) return 1;
+    for (unsigned i = 0; i < n; ++i) {
+        if (card->asks[i].kind != (unsigned)ASK_DRUM_ENGINE) continue;
+        const Op1fKindHead* head = (const Op1fKindHead*)card->asks[i].what;
+        if (!head || card->asks[i].bytes < sizeof(Op1fKindHead) || head->bytes < sizeof(Op1fKindHead)) return 1;
+        if ((head->flags & (unsigned)DRUM_ENGINE_VOICES) == 0) return 1;
+    }
     return 0;
 }
 

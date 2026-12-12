@@ -1,6 +1,13 @@
 {
   "changes": [
     {
+      "version": 2,
+      "date": "2026-12-12",
+      "items": [
+        "Leaves the page of a drum engine that plays its own sounds (such engines replace the drum sampler's fades) alone: no sign, and shift with grey is the engine's."
+      ]
+    },
+    {
       "version": 1,
       "date": "2026-12-11",
       "items": [

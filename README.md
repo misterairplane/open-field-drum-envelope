@@ -7,7 +7,7 @@ Stock, each key has one fade amount and a mode that says what the amount is used
 ## Use
 
 1. Put `drum-envelope.pack` in `packs/` on the unit, next to `base.pack`, and restart.
-2. On a drum sound that uses the **drum sampler**, play a key to pick it and **hold shift**. This also works on a drum sound that rides a pack's drum engine (drumchop, for example), when that engine's page passes the grey knob on to the drum sampler. The top line shows the key's fade, as stock does: `ATTACK n`, `RELEASE n` or `ATT+REL n`.
+2. On a drum sound that uses the **drum sampler**, play a key to pick it and **hold shift**. This also works on a drum sound that rides a pack's drum engine of a page only, when that engine's page passes the grey knob on to the drum sampler. A drum engine that plays its own sounds replaces the drum sampler's fades, so on its page the pack shows nothing and leaves shift with grey to the engine. The top line shows the key's fade, as stock does: `ATTACK n`, `RELEASE n` or `ATT+REL n`.
 3. **Click the grey knob** to go from one to the next, as stock does. **Turn the grey knob** to set:
 
 | Shown | Turning changes |
@@ -47,7 +47,7 @@ Each routine does what the place did, then goes on behind it. They take a few cy
 
 `denv/denv.cpp` is a level 7 card:
 
-- It knows the drum sampler's page by its screen (21), or as the page of a pack with a drum engine (an ask of kind `OP1F_ASK_DRUM_ENGINE`), on a slot that plays the drum sampler. Such a page stands in for the drum sampler's page on the base's own screen for pack pages.
+- It knows the drum sampler's page by its screen (21), or as the page of a pack with a drum engine of a page only (an ask of kind `OP1F_ASK_DRUM_ENGINE` whose head's flags lack base 63's `OP1F_DRUM_ENGINE_VOICES`), on a slot that plays the drum sampler. Such a page stands in for the drum sampler's page on the base's own screen for pack pages.
 - It follows the stock page. It reads the key's mode and amount from the key's record each frame. After a grey turn it moves the attack, the release or both by the amount stock moved. It then writes back what the page should show for the mode.
 - It times the grey knob's press for the long press.
 - It draws the sign while shift is held.
