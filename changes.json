@@ -4,7 +4,8 @@
       "version": 2,
       "date": "2026-12-12",
       "items": [
-        "Leaves the page of a drum engine that plays its own sounds (such engines replace the drum sampler's fades) alone: no sign, and shift with grey is the engine's."
+        "The release-timing sign is hidden until you press grey (shift held): it shows while the knob is down and for a moment after a long press switches the key.",
+        "Leaves the page of a drum engine that plays its own sounds alone: no sign, and shift with grey is the engine's."
       ]
     },
     {

@@ -12,7 +12,8 @@
 //            and after the key is let go only in the play modes the drum sampler does that in; as the drum sampler is
 //   at the let-go (a white sign: an arrow up): the release begins when the key is let go, in every play mode, and
 //            there is no fade before the slice's end
-// The sign stands in the top line between L R and the fade, while shift is held.
+// The sign is hidden until it is wanted: it stands in the top line between L R and the fade while shift is held and
+// the grey knob is down, and for a moment (SHOW_MS) after a long press switched the key, to show the new choice.
 //
 // A key is the drum sampler's own until the owner turns its fade or switches its release with the pack: until then
 // it plays exactly as it does without the pack. The first turn takes the key's fade as the drum sampler had it (its
@@ -58,7 +59,7 @@ enum {
 // fade's text (from x 248); its middle on the line's middle (y 20).
 enum { ICON_X = 212, ICON_Y = 14 };
 // The long press's bar, under the sign: it fills while the grey knob is held down, then blinks fast to say "let go".
-enum { BAR_Y = ICON_Y + DENV_ICON_H + 2, BAR_H = 2, BLINK_SHIFT = 6, PRESS_STALE_MS = 3000 };
+enum { BAR_Y = ICON_Y + DENV_ICON_H + 2, BAR_H = 2, BLINK_SHIFT = 6, PRESS_STALE_MS = 3000, SHOW_MS = 1200 };
 #define ICON_UP  OP1F_COLOUR(0xf2, 0xf2, 0xee)          // white: the release begins at the let-go
 #define ICON_END OP1F_COLOUR(0x4a, 0x4c, 0x4e)          // dim: at the slice's end, as the drum sampler does
 #define ICON_UNDER OP1F_COLOUR(0, 0, 0)                 // the top line's black, under the sign
@@ -86,6 +87,8 @@ static struct {
     volatile u32 toggle;        // 1 + slot * 24 + key whose release the owner switched (from the input function), 0 none
     volatile u32 turned;        // 1 + the ms the grey knob was last turned on the page with shift held, 0 not lately
     volatile u32 pressed;       // the grey knob is down: 1 + the ms it went down at, 0 not
+    u32 shown_at;               // 1 + the ms of the last long press's switch: the sign shows a moment after, 0 none
+    u32 drawn;                  // the sign was painted at the last frame: its place is to be cleared once it hides
     u32 write;                  // slots whose value is still to be set (op1f_value_set said not now)
     u32 seen;                   // 1 + slot * 24 + key the page showed at the last frame, 0 none
     u32 mode, amount;           // its fade's mode and amount as the last frame left them
@@ -300,6 +303,7 @@ extern "C" void denv_frame(const Op1fFrame* now) {
         st.write |= 1u << slot;
         st.reread &= ~(1u << slot);                     // the owner's choice wins over a read still waiting
         log_key("switched", slot, key, w);
+        st.shown_at = 1u + op1f_ms();
     }
     for (u32 s = 0; s < (u32)SLOTS; ++s)
         if (st.write & (1u << s))
@@ -313,12 +317,29 @@ extern "C" void denv_frame(const Op1fFrame* now) {
         st.seen = 0;
         st.turned = 0;
         st.pressed = 0;
+        st.shown_at = 0;
+        st.drawn = 0;
         return;
     }
     u32 key = rd32(DRUM_KEY);
     if (key >= (u32)KEYS) return;
     follow(slot, key);
-    if (!now->canvas || !now->shift) return;
+    if (!now->canvas) return;
+    u32 p = st.pressed, ms = op1f_ms();
+    if (p && ms - (p - 1u) >= (u32)PRESS_STALE_MS) { st.pressed = 0; p = 0; }     // the let-go never came: forget it
+    u32 sa = st.shown_at;
+    if (sa && ms - (sa - 1u) >= (u32)SHOW_MS) { st.shown_at = 0; sa = 0; }
+    if (!now->shift || (!p && !sa)) {
+        // Hidden. A page may hold its picture from frame to frame (a drum engine's page standing in does): the place
+        // the sign stood is cleared once, at the first frame it hides.
+        if (st.drawn && now->shift) {
+            op1f_paint_box(now->canvas, ICON_X, ICON_Y, DENV_ICON_W, DENV_ICON_H, ICON_UNDER);
+            op1f_paint_box(now->canvas, ICON_X, BAR_Y, DENV_ICON_W, BAR_H, ICON_UNDER);
+        }
+        st.drawn = 0;
+        return;
+    }
+    st.drawn = 1;
     u32 w = denv_keys[slot * (u32)KEYS + key];
     int up = (w & SET) && (w & KEY_UP);
     // A page may hold its picture from frame to frame (a drum engine's page standing in does): clear the sign's
@@ -328,10 +349,8 @@ extern "C" void denv_frame(const Op1fFrame* now) {
                     DENV_ICON_W, up ? ICON_UP : ICON_END);
     // The long press's bar: black when the knob is not held, so a held page loses the last one.
     op1f_paint_box(now->canvas, ICON_X, BAR_Y, DENV_ICON_W, BAR_H, ICON_UNDER);
-    u32 p = st.pressed;
     if (!p) return;
-    u32 held = op1f_ms() - (p - 1u);
-    if (held >= (u32)PRESS_STALE_MS) { st.pressed = 0; return; }    // the let-go never came: forget the press
+    u32 held = ms - (p - 1u);
     if (held < (u32)LONG_MS) {
         op1f_paint_box(now->canvas, ICON_X, BAR_Y, DENV_ICON_W, BAR_H, ICON_END);
         u32 fill = held * 41u >> 10;                    // held * 20 / 500, without a divide (the pack has none)

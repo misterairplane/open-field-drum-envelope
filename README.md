@@ -16,7 +16,7 @@ Stock, each key has one fade amount and a mode that says what the amount is used
 | `RELEASE n` | the key's release only |
 | `ATT+REL n` | both, by the same amount; n is the larger of the two. Each stops at 0 and at the top |
 
-4. **Long press the grey knob** (shift held, half a second or more) to switch when the key's release begins. A small sign between L R and the fade shows it:
+4. **Long press the grey knob** (shift held, half a second or more) to switch when the key's release begins. A small sign between L R and the fade shows it. The sign is hidden until the grey knob goes down, and stays about a second after a switch to show the new choice:
    - **dim, a line falling into a bar**: at the slice's end, as stock does it. The release is a fade that ends where the slice ends, and after the let-go only in the play modes where stock does that.
    - **white, an arrow up**: at the let-go. The release begins when the key is let go, in every play mode, with no fade before the slice's end.
 
@@ -50,7 +50,7 @@ Each routine does what the place did, then goes on behind it. They take a few cy
 - It knows the drum sampler's page by its screen (21), or as the page of a pack with a drum engine of a page only (an ask of kind `OP1F_ASK_DRUM_ENGINE` whose head's flags lack base 63's `OP1F_DRUM_ENGINE_VOICES`), on a slot that plays the drum sampler. Such a page stands in for the drum sampler's page on the base's own screen for pack pages.
 - It follows the stock page. It reads the key's mode and amount from the key's record each frame. After a grey turn it moves the attack, the release or both by the amount stock moved. It then writes back what the page should show for the mode.
 - It times the grey knob's press for the long press.
-- It draws the sign while shift is held.
+- It draws the sign while shift is held and the grey knob is down, and for about a second after a switch.
 - It keeps each slot's 24 words with the drum sound (`keeps`, key `denv`).
 
 The signs are our own drawings (`tools/gen_icon.py` writes `denv/denv_icons.h`); no picture of the unit's is used.

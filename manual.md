@@ -23,7 +23,7 @@ Play a key to pick it, then hold `shift`. The top line shows the key's fade, as 
 
 hold `shift`, hold `grey`
 
-Hold the knob down for half a second: a small bar fills under the sign, then blinks. Let go then to switch.
+The sign stays hidden until you press `grey`. Hold the knob down for half a second: the sign shows, a small bar fills under it, then blinks. Let go then to switch; the sign stays a moment to show the new choice, then hides again.
 
 - dim sign, a line falling into a bar: stock. The release ends where the slice ends.
 - white sign, an arrow up: the release starts when the key comes up, in every play mode.
