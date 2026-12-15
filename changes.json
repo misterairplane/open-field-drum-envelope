@@ -1,6 +1,13 @@
 {
   "changes": [
     {
+      "version": 3,
+      "date": "2026-12-15",
+      "items": [
+        "The long press of grey (a key's release from key up) and its sign are gone: drum envelope keeps each key's own attack and release, and draws nothing of its own. A sound saved with that choice loads with the release at the slice's end."
+      ]
+    },
+    {
       "version": 2,
       "date": "2026-12-12",
       "items": [

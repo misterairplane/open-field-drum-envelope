@@ -1,6 +1,6 @@
 # drum envelope
 
-An [open-field](https://github.com/LaP0573/open-field) pack for the OP-1 Field (OS 1.7.3). It gives **each key of a drum sampler kit its own attack and its own release**, and its own choice of **when the release begins**.
+An [open-field](https://github.com/LaP0573/open-field) pack for the OP-1 Field (OS 1.7.3). It gives **each key of a drum sampler kit its own attack and its own release**.
 
 Stock, each key has one fade amount and a mode that says what the amount is used for: ATTACK, RELEASE or ATT+REL. So a key can have an attack or a release, or both of the same length, but never two lengths of its own. Switching from ATTACK to RELEASE moves the attack's amount over to the release.
 
@@ -16,13 +16,9 @@ Stock, each key has one fade amount and a mode that says what the amount is used
 | `RELEASE n` | the key's release only |
 | `ATT+REL n` | both, by the same amount; n is the larger of the two. Each stops at 0 and at the top |
 
-4. **Long press the grey knob** (shift held, half a second or more) to switch when the key's release begins. A small sign between L R and the fade shows it. With shift held, the white sign stays up for as long as the key releases at the let-go. A key at stock shows no sign until the grey knob goes down (and about a second after switching back):
-   - **dim, a line falling into a bar**: at the slice's end, as stock does it. The release is a fade that ends where the slice ends, and after the let-go only in the play modes where stock does that.
-   - **white, an arrow up**: at the let-go. The release begins when the key is let go, in every play mode, with no fade before the slice's end.
+The release is the drum sampler's: a fade that ends where the slice ends, and after the let-go in the play modes where stock does that. The pack draws nothing of its own on the page.
 
-   While the knob is held down, a small bar under the sign fills over the half second. Once it is full it blinks fast: let go then to switch.
-
-A key stays the drum sampler's own until you turn its fade or long press on it. Until then it plays exactly as it does without the pack. The first turn takes over the key's fade as stock had it and goes on from there. ATTACK 0 means no attack at all; stock gives a very short one there.
+A key stays the drum sampler's own until you turn its fade. Until then it plays exactly as it does without the pack. The first turn takes over the key's fade as stock had it and goes on from there. ATTACK 0 means no attack at all; stock gives a very short one there.
 
 The values belong to the sound:
 
@@ -31,7 +27,9 @@ The values belong to the sound:
 - They survive a restart.
 - The drum sampler's own fields are left as stock wants them. The key's mode and amount are set to what the page last showed. So without the pack, or on stock firmware, the sound loads and plays as the drum sampler plays it, with that one fade.
 
-A short click of the grey knob still goes to the drum sampler, which steps the mode. A long press is taken by the pack only on the drum sampler's page with shift held. Stock steps the mode on a long press too, so the pack takes nothing stock would miss.
+Every click of the grey knob goes to the drum sampler, which steps the mode; the pack takes no key or knob of its own.
+
+Versions 1 and 2 also had a long press of the grey knob that made a key's release start at the let-go, with a sign in the top line. Version 3 drops it: a sound saved with that choice loads with the key's release at the slice's end again.
 
 ## How it works
 
@@ -40,8 +38,7 @@ A short click of the grey knob still goes to the drum sampler, which steps the m
 - **`denv_enter`**, at the top of a voice's render (once a block): finds which key of which drum slot the voice plays. For a key of ours, it sets the render's working copy of the key's record to fade mode "both", with the key's release as the amount.
 - **`denv_attack`**, where the render works out the attack, and **`denv_first`**, where it works it out again in the voice's first block: use the key's own attack.
 - **`denv_start`**, in the voice's start: starts the envelope at full level when the key's attack is too small to hear, as stock does for its one amount.
-- **`denv_tail`**: leaves out the fade before the slice's end, for a key that releases at the let-go.
-- **`denv_gate`**: lets the release after the let-go happen in every play mode, for those keys.
+- **`denv_tail`** and **`denv_gate`**: the release at the let-go of versions 1 and 2 (no fade before the slice's end; a release after the let-go in every play mode). They act only for a key whose word asks for it, which version 3 never sets, so every key goes through them as stock.
 
 Each routine does what the place did, then goes on behind it. They take a few cycles, with no call and no stack. A key without a word of ours goes through every place as stock.
 
@@ -49,11 +46,7 @@ Each routine does what the place did, then goes on behind it. They take a few cy
 
 - It knows the drum sampler's page by its screen (21), or as the page of a pack with a drum engine of a page only (an ask of kind `OP1F_ASK_DRUM_ENGINE` whose head's flags lack base 63's `OP1F_DRUM_ENGINE_VOICES`), on a slot that plays the drum sampler. Such a page stands in for the drum sampler's page on the base's own screen for pack pages.
 - It follows the stock page. It reads the key's mode and amount from the key's record each frame. After a grey turn it moves the attack, the release or both by the amount stock moved. It then writes back what the page should show for the mode.
-- It times the grey knob's press for the long press.
-- It draws the sign while shift is held: always for a key that releases at the let-go; for a stock key only while the grey knob is down, and about a second after a switch.
 - It keeps each slot's 24 words with the drum sound (`keeps`, key `denv`).
-
-The signs are our own drawings (`tools/gen_icon.py` writes `denv/denv_icons.h`); no picture of the unit's is used.
 
 No byte of the firmware is in this repository. `tools/publish_check.py` from open-field passes on every file here, including the full check against the stock image.
 
@@ -63,15 +56,16 @@ No byte of the firmware is in this repository. `tools/publish_check.py` from ope
 python3 -I build.py --open-field ../open-field --out <a new folder>
 ```
 
-`build.py` takes open-field's tree at the commit `open-field.json` names (by `git archive` from your checkout), links in the Blackfin toolchain from open-xy (`--open-xy`, else `open-xy` in the checkout, else `~/open-xy`), makes the table from `denv/profile.json` and the card from `denv/recipe.json`, builds with open-field's `tools/pack_build.py build3`, and holds the result to `built.json` and `drum-envelope.pack`. The pack on the unit is installed as `user/pk/drum envelope.pack`; a build here gives the same bytes (SHA-256 `b0cc2780…6d3d0d`).
+`build.py` takes open-field's tree at the commit `open-field.json` names (by `git archive` from your checkout), links in the Blackfin toolchain from open-xy (`--open-xy`, else `open-xy` in the checkout, else `~/open-xy`), makes the table from `denv/profile.json` and the card from `denv/recipe.json`, builds with open-field's `tools/pack_build.py build3`, and holds the result to `built.json` and `drum-envelope.pack`. The pack on the unit is installed as `user/pk/drum envelope.pack`; a build here gives the same bytes (version 3: SHA-256 see `built.json`).
 
 - Add `--remake` after changing the recipe or the profile.
 - Add `--update` to keep a new build.
-- After changing a sign, run `python3 -I tools/gen_icon.py` first.
 
 ## Tested
 
-**In the open-field emulator (OS 1.7.3 image, base and about 85 other packs installed):**
+**Version 3, in the open-field emulator:** on a kit sound, shift + grey shows ATTACK as before and no sign is drawn; on the page of a drum engine that plays its own sounds, the pack takes nothing.
+
+**Version 1** (with the release at the let-go, since dropped), **in the open-field emulator (OS 1.7.3 image, base and about 85 other packs installed):**
 
 - **Loader:** it applies the six changes, with "6 in DDR code" written and read back.
 - **Screen:**
@@ -96,7 +90,6 @@ python3 -I build.py --open-field ../open-field --out <a new folder>
   - with a release from the let-go, the key falls from −26 to −51 dB within 20 ms of the let-go, while stock plays on;
   - the long press's bar is about 40% full at 200 ms and 80% at 400 ms, then blinks in 64 ms steps. It is gone after the let-go, and the sign has switched.
 
-**Known:** with drumchop, its SNAPPED message (shift + orange knob) shows in the top line, and the sign is drawn over it.
 
 **Not tested:**
 
