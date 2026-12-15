@@ -24,3 +24,4 @@ Play a key to pick it, then hold `shift`. The top line shows the key's fade, as 
 - A key plays exactly as stock until you turn its fade.
 - The values belong to the drum sound, one set per key, and come back after a restart.
 - Without the pack the sound still loads and plays, with the single fade the page last showed.
+- A fade set on every key by another pack, such as drum chop's shift + grey hold, reaches every key: each takes the shown key's attack and release.

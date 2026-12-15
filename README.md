@@ -29,6 +29,8 @@ The values belong to the sound:
 
 Every click of the grey knob goes to the drum sampler, which steps the mode; the pack takes no key or knob of its own.
 
+**A fade set on every key from elsewhere** (version 4), such as drum chop's shift + grey hold (attack and fade mode to all keys), reaches the keys the pack has taken over too. When another key's fade changes in the drum sampler while its slice stays where it was, the pack follows: a key now with the shown key's fade takes the shown key's attack and release both, and any other key goes back to the drum sampler's own fade. A kit that loads moves the slices, and brings its own values, so it is left alone.
+
 Versions 1 and 2 also had a long press of the grey knob that made a key's release start at the let-go, with a sign in the top line. Version 3 drops it: a sound saved with that choice loads with the key's release at the slice's end again.
 
 ## How it works
@@ -62,6 +64,8 @@ python3 -I build.py --open-field ../open-field --out <a new folder>
 - Add `--update` to keep a new build.
 
 ## Tested
+
+**Version 4, in the open-field emulator** (the disk mirrored from a unit, drum chop 16 installed): key F2 at ATTACK 72 of the pack's own; on key F♯2 (ATTACK 70), drum chop's shift + grey hold says ATTACK TO ALL KEYS; F2 then shows ATTACK 70 (version 3 kept 72), and the pack logs that 23 keys took key 2's values.
 
 **Version 3, in the open-field emulator:** on a kit sound, shift + grey shows ATTACK as before and no sign is drawn; on the page of a drum engine that plays its own sounds, the pack takes nothing.
 

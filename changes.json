@@ -1,6 +1,13 @@
 {
   "changes": [
     {
+      "version": 4,
+      "date": "2026-12-15",
+      "items": [
+        "A fade set on every key from outside the page, such as drum chop's shift + grey hold (attack to all keys), now reaches keys drum envelope had taken over: each takes the shown key's attack and release, or goes back to the drum sampler's own fade."
+      ]
+    },
+    {
       "version": 3,
       "date": "2026-12-15",
       "items": [

@@ -22,7 +22,7 @@ op1f_card_drum_envelope_level:
 .global op1f_card_drum_envelope
 .type op1f_card_drum_envelope, STT_OBJECT
 op1f_card_drum_envelope:
-    .long 0x44524143, 64, 7, 3
+    .long 0x44524143, 64, 7, 4
     .ascii "drum envelope"
     .fill 3, 1, 0
     .long denv_frame

@@ -76,6 +76,9 @@ static struct {
     u32 mode, amount;           // its fade's mode and amount as the last frame left them
     u32 start, end;             // its slice's points then: a kit that loads changes them, a click of the knob does not
     volatile u32 ride_screen;   // the screen of a drum engine's page standing in for the drum sampler's, 0 none shown
+    u32 snap_slot;              // 1 + the slot whose keys' records `fade` and `points` hold, 0 none
+    u32 fade[KEYS];             // each key's fade (mode in the top 2 bits, the amount's top 16 bits below) at the last frame
+    u32 points[KEYS];           // each key's start and end at the last frame, summed
 } st;
 
 static u32 record(u32 slot, u32 key) { return RECORDS + slot * 0x300u + key * 32u; }
@@ -169,6 +172,7 @@ static int read_kept(u32 slot) {
     }
     for (u32 k = 0; k < (u32)KEYS; ++k) denv_keys[slot * KEYS + k] = words[k];
     if (st.seen && (st.seen - 1u) / (u32)KEYS == slot) st.seen = 0;     // the page's key starts afresh
+    if (st.snap_slot == slot + 1u) st.snap_slot = 0;                    // and the others' records are taken afresh
     return 1;
 }
 
@@ -249,6 +253,50 @@ static void follow(u32 slot, u32 key) {
     st.amount = amount;
 }
 
+static u32 fade_of(u32 rec) { return (rd32(rec + 0x10u) & 3u) << 30 | rd32(rec + 0x18u) >> 16; }
+static u32 points_of(u32 rec) { return rd32(rec + 4u) + rd32(rec + 8u) * 3u; }
+
+// Another key's fade set from outside the page (version 4): drum chop's shift + grey hold writes the key shown's fade
+// mode and amount into every key's record, and another pack or the unit may set a key's fade without its page. A key
+// of ours plays its own word, not the record, so it would not follow. When a key other than the shown one has its fade
+// changed and its slice's points not (a kit that loads moves them, and its kept words are read again), the key
+// follows the record: a key now with the shown key's very fade takes the shown key's word (both its attack and its
+// release: "to all keys" copies what is heard), any other goes back to the drum sampler's own.
+static void follow_others(u32 slot, u32 key) {
+    if (st.snap_slot != slot + 1u) {
+        for (u32 k = 0; k < (u32)KEYS; ++k) {
+            st.fade[k] = fade_of(record(slot, k));
+            st.points[k] = points_of(record(slot, k));
+        }
+        st.snap_slot = slot + 1u;
+        return;
+    }
+    u32 fade[KEYS], points[KEYS];
+    int moved_points = 0;
+    for (u32 k = 0; k < (u32)KEYS; ++k) {
+        fade[k] = fade_of(record(slot, k));
+        points[k] = points_of(record(slot, k));
+        moved_points |= points[k] != st.points[k];
+    }
+    if (!moved_points) {                                // a load moves points: its words come with it
+        u32 here = denv_keys[slot * KEYS + key];
+        u32 copies = 0, backs = 0;
+        for (u32 k = 0; k < (u32)KEYS; ++k) {
+            if (k == key || fade[k] == st.fade[k]) continue;
+            u32 at = slot * (u32)KEYS + k, w = denv_keys[at];
+            u32 now = (here & SET) && fade[k] == fade[key] ? here : 0u;
+            if (now == w) continue;
+            denv_keys[at] = now;
+            st.write |= 1u << slot;
+            if (now) ++copies; else ++backs;
+        }
+        if (copies || backs)
+            op1f_log(3, LOG_FILE, 1, "denv: drum %u: fades set from outside: %u key(s) took key %u's, %u back to the drum sampler's",
+                     slot + 1u, copies, key + 1u, backs);
+    }
+    for (u32 k = 0; k < (u32)KEYS; ++k) { st.fade[k] = fade[k]; st.points[k] = points[k]; }
+}
+
 extern "C" void denv_frame(const Op1fFrame* now) {
     for (u32 s = 0; s < (u32)SLOTS; ++s)
         if (st.reread & (1u << s))
@@ -264,9 +312,11 @@ extern "C" void denv_frame(const Op1fFrame* now) {
     if (!on_drum_page(now->mode, now->screen, &slot)) {
         st.seen = 0;
         st.turned = 0;
+        st.snap_slot = 0;
         return;
     }
     u32 key = rd32(DRUM_KEY);
     if (key >= (u32)KEYS) return;
     follow(slot, key);
+    follow_others(slot, key);
 }
